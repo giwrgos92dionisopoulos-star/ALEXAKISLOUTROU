@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title></title> <!-- κενός τίτλος -->
+  <style>
+    /* Κάνουμε το σώμα λευκό χωρίς περιεχόμενο */
+    body {
+      margin: 0;
+      height: 100vh;
+      background: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <script>
+    // -----------------------------
+    // Ρυθμίσεις
+    // -----------------------------
+    const expoLat = 38.084044; // Latitude του σημείου
+    const expoLng = 23.758601; // Longitude του σημείου
+    const radiusMeters = 40; // Μέγιστη απόσταση σε μέτρα
+    const formLink = "https://forms.gle/2WJf4ZfD5cbGJNYs5"; // Link της Google Form
+
+    // -----------------------------
+    // Αυτόματη λειτουργία κατά το άνοιγμα
+    // -----------------------------
+    window.onload = function() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          function(position) {
+            const userLat = position.coords.latitude;
+            const userLng = position.coords.longitude;
+
+            const distance = getDistanceFromLatLonInMeters(userLat, userLng, expoLat, expoLng);
+
+            if (distance <= radiusMeters) {
+              // Αν είναι εντός 40 μέτρων, ανοίγει η φόρμα
+              window.location.href = formLink;
+            } else {
+              // Αν όχι, εμφανίζει alert με την απόσταση
+              alert("Δεν βρίσκεστε στο σημείο. Απόσταση: " + Math.round(distance) + " μέτρα.");
+            }
+
+          },
+          function(error) {
+            alert("Χρειάζεται να επιτρέψετε την τοποθεσία.");
+          },
+          {
+            enableHighAccuracy: true,
+            timeout: 10000
+          }
+        );
+      } else {
+        alert("Το GPS δεν υποστηρίζεται από τη συσκευή σας.");
+      }
+    };
+
+    // -----------------------------
+    // Haversine formula για απόσταση σε μέτρα
+    // -----------------------------
+    function getDistanceFromLatLonInMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000; // ακτίνα Γης σε μέτρα
+      const dLat = deg2rad(lat2 - lat1);
+      const dLon = deg2rad(lon2 - lon1);
+      const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) *
+                Math.sin(dLon/2) * Math.sin(dLon/2);
+      const c = 2 * Math.asin(Math.min(1, Math.sqrt(a)));
+      return R * c;
+    }
+
+    function deg2rad(deg) {
+      return deg * (Math.PI / 180);
+    }
+  </script>
+</body>
+</html>
